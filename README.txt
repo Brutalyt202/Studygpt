@@ -1,0 +1,3 @@
+StudyGPT — static demo prototype
+Extract all three source files into the same folder. Open index.html in a browser or upload index.html, style.css and app.js to the root of your GitHub repository. Commit changes. Existing index.html can be replaced. No dependencies or API keys required.
+Demo chat and group messages are stored locally in the browser. The daily limit is local and not secure. No live AI, shared groups, login, backend, ads, payments, uploads or actual exam papers. Do not enter private student information. GitHub Pages is suitable for this noncommercial demo, not for running the planned paid service.
