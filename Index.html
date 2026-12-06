@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyGPT</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef5f2;
+}
+header {
+  background: #075e54;
+  color: white;
+  padding: 20px;
+  font-size: 25px;
+  font-weight: bold;
+}
+main { padding: 15px; }
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+}
+button {
+  background: #128c7e;
+  color: white;
+  border: 0;
+  padding: 12px;
+  border-radius: 8px;
+  width: 100%;
+}
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+</style>
+</head>
+<body>
+
+<header>StudyGPT 🎓</header>
+
+<main>
+<div class="card">
+<h2>Welcome to StudyGPT</h2>
+<p>Your AI Study Partner</p>
+<p>ગુજરાતી + English</p>
+</div>
+
+<div class="card">
+<h3>🤖 AI Assistant (Demo)</h3>
+<input id="question" placeholder="Ask your question">
+<button onclick="ask()">Ask StudyGPT</button>
+<p id="answer"></p>
+</div>
+
+<div class="card">
+<h3>👥 Study Groups</h3>
+<p>Coming soon</p>
+</div>
+
+<div class="card">
+<h3>📚 Study Materials</h3>
+<p>Coming soon</p>
+</div>
+
+<div class="card">
+<h3>🎓 Tutor Dashboard</h3>
+<p>Coming soon</p>
+</div>
+</main>
+
+<script>
+function ask() {
+  const q = document.getElementById("question").value.trim();
+  document.getElementById("answer").textContent =
+    q ? "Demo: Your question is received. Real AI integration is coming soon."
+      : "Please enter your question.";
+}
+</script>
+
+</body>
+</html>
