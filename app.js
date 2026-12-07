@@ -1,4 +1,12 @@
 
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 
@@ -26,6 +34,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 
 function message(text) {
@@ -163,7 +172,13 @@ $("checkVerification").onclick = async () => {
 
 // Student Dashboard
 
-function openDashboard(user) {
+async function openDashboard(user) {
+  try {
+    await saveStudentProfile(user);
+  } catch (error) {
+    message("Profile setup failed: " + error.message);
+    return;
+  }
   $("authScreen").hidden = true;
   $("studentApp").hidden = false;
 
@@ -245,3 +260,30 @@ $("groupForm").onsubmit = e => {
   e.preventDefault();
   alert("Group chat integration is coming next.");
 };
+
+async function saveStudentProfile(user) {
+  if (!user || !user.emailVerified) return;
+
+  await user.getIdToken(true);
+
+  const studentRef = doc(db, "students", user.uid);
+  const existing = await getDoc(studentRef);
+
+  if (existing.exists()) return;
+
+  const mobile = prompt(
+    "Enter your 10-digit mobile number for student records:"
+  );
+
+  if (!mobile || !/^[0-9]{10}$/.test(mobile.trim())) {
+    throw new Error("Valid mobile number required.");
+  }
+
+  await setDoc(studentRef, {
+    uid: user.uid,
+    name: user.displayName || "Student",
+    mobile: mobile.trim(),
+    email: user.email,
+    createdAt: serverTimestamp()
+  });
+}
