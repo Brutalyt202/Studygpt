@@ -1,1 +1,124 @@
 *{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#edf4f0;color:#172b25}header{background:#075e54;color:white;padding:18px max(16px,calc((100% - 680px)/2))}h1{margin:0 0 5px;font-size:26px}main{max-width:720px;margin:auto;padding:16px 16px 100px}section{background:white;border-radius:16px;padding:18px;box-shadow:0 2px 12px #0001}h2{margin-top:0}button,select,input{font:inherit;border-radius:10px;padding:12px;border:1px solid #c8d8d1}button{background:#087e6d;color:white;border:0;cursor:pointer}form{display:flex;gap:8px;margin-top:16px}input{min-width:0;flex:1}nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:center;gap:3px;padding:8px 4px max(8px,env(safe-area-inset-bottom));border-top:1px solid #ccd8d2}nav button{background:white;color:#37564d;font-size:12px;padding:12px 8px}nav button[aria-current]{background:#d8eee5;color:#075e54;font-weight:bold}.notice,#quota{font-size:13px;color:#52665f}.bubble{padding:12px;margin:10px 0;border-radius:12px;background:#edf1ef;overflow-wrap:anywhere;white-space:pre-wrap}.mine{background:#d9f5df;margin-left:20%}article{border:1px solid #d8e5df;border-radius:12px;padding:12px;margin:10px 0}#messages,#groupMessages{max-height:48vh;overflow:auto}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e6a23c}
+
+/* StudyGPT Login and Registration Design */
+
+[hidden] {
+  display: none !important;
+}
+
+#authScreen {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+#authScreen section {
+  box-sizing: border-box;
+  width: 100%;
+  background: #ffffff;
+  padding: 28px;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+}
+
+#authScreen h2 {
+  text-align: center;
+  color: #075e54;
+  margin-bottom: 12px;
+}
+
+#authScreen p {
+  text-align: center;
+}
+
+#authScreen form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+}
+
+#authScreen label {
+  display: block;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+#authScreen input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #cbd5d1;
+  border-radius: 10px;
+  font-size: 16px;
+  outline: none;
+}
+
+#authScreen input:focus {
+  border-color: #008577;
+  box-shadow: 0 0 0 3px rgba(0,133,119,0.12);
+}
+
+#authScreen button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #008577;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#authScreen button:hover {
+  background: #075e54;
+}
+
+#authScreen button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#forgotPassword {
+  background: transparent !important;
+  color: #008577 !important;
+  text-align: right;
+}
+
+#showRegister,
+#showLogin {
+  background: transparent !important;
+  color: #008577 !important;
+  border: 1px solid #008577 !important;
+}
+
+#authMessage {
+  color: #075e54;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#logoutButton {
+  background: #dc2626;
+  color: white;
+  border-radius: 10px;
+  padding: 12px 24px;
+}
+
+@media (max-width: 480px) {
+  #authScreen {
+    margin: 20px auto;
+    padding: 14px;
+  }
+
+  #authScreen section {
+    padding: 22px;
+  }
+}
