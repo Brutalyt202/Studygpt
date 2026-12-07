@@ -1,13 +1,247 @@
-'use strict';
-const $=id=>document.getElementById(id);
-const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
-const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
-const today=()=>new Date().toLocaleDateString('en-CA');
-let usage=read('studygpt-usage',{});if(usage.day!==today())usage={day:today(),count:0};
-let chats=read('studygpt-chat',[]),groups=read('studygpt-group',[]);
-function render(id,items){const el=$(id);el.replaceChildren();for(const item of items){const p=document.createElement('div');p.className='bubble'+(item.mine?' mine':'');p.textContent=item.text;el.append(p)}el.scrollTop=el.scrollHeight}
-function quota(){$('quota').textContent=`Demo answers today: ${usage.count}/10 (this browser only)`}
-render('messages',chats);render('groupMessages',groups);quota();
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==b.dataset.page);document.querySelectorAll('nav button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page')}));
-$('ask').addEventListener('submit',e=>{e.preventDefault();const q=$('question').value.trim();if(!q)return;if(usage.day!==today())usage={day:today(),count:0};if(usage.count>=10){quota();alert('Daily demo limit reached.');return}chats.push({mine:true,text:q},{mine:false,text:$('lang').value==='ગુજરાતી'?'ડેમો: તમારો પ્રશ્ન મળ્યો છે. સાચું AI હજુ જોડાયું નથી.':'Demo: Your question was received. Live AI is not connected yet.'});usage.count++;save('studygpt-usage',usage);save('studygpt-chat',chats);$('question').value='';render('messages',chats);quota()});
-$('groupForm').addEventListener('submit',e=>{e.preventDefault();const text=$('groupText').value.trim();if(!text)return;groups.push({mine:true,text});save('studygpt-group',groups);$('groupText').value='';render('groupMessages',groups)});
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  onAuthStateChanged,
+  updateProfile,
+  signOut,
+  reload
+} from
+"https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAPP6n6cjLFjLBufbg_pgy2A3bHnRP32AY",
+  authDomain: "studygpt-aa0ac.firebaseapp.com",
+  projectId: "studygpt-aa0ac",
+  storageBucket: "studygpt-aa0ac.firebasestorage.app",
+  messagingSenderId: "391703247120",
+  appId: "1:391703247120:web:9e7d8db74c6f63b999cd95"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
+
+function message(text) {
+  $("authMessage").textContent = text;
+}
+
+function showScreen(screen) {
+  ["loginScreen", "registerScreen", "verifyScreen"]
+    .forEach(id => {
+      $(id).hidden = id !== screen;
+    });
+}
+
+$("showRegister").onclick = () => {
+  message("");
+  showScreen("registerScreen");
+};
+
+$("showLogin").onclick = () => {
+  message("");
+  showScreen("loginScreen");
+};
+
+// Student Registration
+
+$("registerForm").onsubmit = async e => {
+  e.preventDefault();
+
+  const name = $("fullName").value.trim();
+  const mobile = $("mobile").value.trim();
+  const email = $("registerEmail").value.trim();
+  const password = $("registerPassword").value;
+  const confirm = $("confirmPassword").value;
+
+  if (!/^[0-9]{10}$/.test(mobile)) {
+    message("Enter a valid mobile number.");
+    return;
+  }
+
+  if (password !== confirm) {
+    message("Passwords do not match.");
+    return;
+  }
+
+  const button = e.currentTarget.querySelector(
+    'button[type="submit"]'
+  );
+  button.disabled = true;
+
+  try {
+    const result =
+      await createUserWithEmailAndPassword(
+        auth, email, password
+      );
+
+    await updateProfile(result.user, {
+      displayName: name
+    });
+
+    await sendEmailVerification(result.user);
+
+    showScreen("verifyScreen");
+    message("Verification email sent. Check your inbox.");
+
+  } catch (error) {
+    message(error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+// Student Login
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      $("loginEmail").value.trim(),
+      $("loginPassword").value
+    );
+  } catch {
+    message("Login failed. Check email and password.");
+  }
+};
+
+// Forgot Password
+
+$("forgotPassword").onclick = async () => {
+  const email = $("loginEmail").value.trim();
+
+  if (!email) {
+    message("Enter your email address first.");
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    message("If the account exists, check your email.");
+  } catch {
+    message("Unable to send reset email. Try again.");
+  }
+};
+
+// Email Verification
+
+$("resendVerification").onclick = async () => {
+  try {
+    if (auth.currentUser) {
+      await sendEmailVerification(auth.currentUser);
+      message("Verification email sent.");
+    }
+  } catch {
+    message("Please wait before trying again.");
+  }
+};
+
+$("checkVerification").onclick = async () => {
+  try {
+    if (!auth.currentUser) return;
+
+    await reload(auth.currentUser);
+
+    if (auth.currentUser.emailVerified) {
+      await auth.currentUser.getIdToken(true);
+      openDashboard(auth.currentUser);
+    } else {
+      message("Email is not verified yet.");
+    }
+  } catch {
+    message("Unable to check verification.");
+  }
+};
+
+// Student Dashboard
+
+function openDashboard(user) {
+  $("authScreen").hidden = true;
+  $("studentApp").hidden = false;
+
+  $("studentName").textContent =
+    user.displayName || "Student";
+
+  $("studentEmail").textContent = user.email;
+
+  $("messages").replaceChildren();
+  $("groupMessages").replaceChildren();
+
+  $("quota").textContent =
+    "Daily answer limit integration pending";
+
+  message("");
+}
+
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    $("authScreen").hidden = false;
+    $("studentApp").hidden = true;
+    $("messages").replaceChildren();
+    $("groupMessages").replaceChildren();
+    showScreen("loginScreen");
+  } else if (!user.emailVerified) {
+    $("authScreen").hidden = false;
+    $("studentApp").hidden = true;
+    showScreen("verifyScreen");
+  } else {
+    openDashboard(user);
+  }
+});
+
+// Logout
+
+async function logout() {
+  try {
+    await signOut(auth);
+    $("loginPassword").value = "";
+    $("registerPassword").value = "";
+    $("confirmPassword").value = "";
+    message("Logged out successfully.");
+  } catch {
+    message("Logout failed. Try again.");
+  }
+}
+
+$("logoutButton").onclick = logout;
+$("verifyLogout").onclick = logout;
+
+// Navigation
+
+document.querySelectorAll("nav button")
+  .forEach(button => {
+    button.onclick = () => {
+      document.querySelectorAll("main section")
+        .forEach(section => {
+          section.hidden =
+            section.id !== button.dataset.page;
+        });
+
+      document.querySelectorAll("nav button")
+        .forEach(b => b.removeAttribute("aria-current"));
+
+      button.setAttribute("aria-current", "page");
+    };
+  });
+
+// AI Chat
+
+$("ask").onsubmit = e => {
+  e.preventDefault();
+  alert("Secure AI integration is coming next.");
+};
+
+// Study Groups
+
+$("groupForm").onsubmit = e => {
+  e.preventDefault();
+  alert("Group chat integration is coming next.");
+};
