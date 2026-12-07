@@ -1,1 +1,187 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StudyGPT</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head><body><header><h1>StudyGPT 🎓</h1><small>Your study partner · ગુજરાતી + English</small></header><main><section id="chat"><h2>AI Assistant</h2><p class="notice">Demo only · No live AI connection</p><label for="lang">Language</label> <select id="lang"><option>English</option><option>ગુજરાતી</option></select><div id="messages" role="log" aria-live="polite"></div><form id="ask"><input id="question" required maxlength="1000" placeholder="Ask a question" aria-label="Question"><button>Send</button></form><p id="quota"></p></section><section id="groups" hidden><h2>Study Groups</h2><p>Local demo group — messages are not shared with other users.</p><div id="groupMessages" role="log"></div><form id="groupForm"><input id="groupText" required maxlength="1000" aria-label="Group message" placeholder="Write a message"><button>Send</button></form></section><section id="materials" hidden><h2>Study Materials</h2><p>Subject notes and authorized exam papers will appear here after upload. No papers are included yet.</p></section><section id="tutor" hidden><h2>Tutor Dashboard</h2><p>Assignment review and AI integrity alerts are planned. AI indicators are not proof of cheating.</p><p>Planned subscription: ₹199/month, 7-day trial. Tutors who add 100 students to their organization qualify for one free year; student Pro is separate.</p></section><section id="profile" hidden><h2>Student plans</h2><article><h3>Free</h3><p>10 answers/day. Planned ads: one per answer.</p></article><article><h3>Pro · ₹399/year</h3><p>10 answers/day, no ads, unlimited study materials and authorized exam paper downloads.</p></article><p>Plans are informational only. No payments or login are connected.</p></section></main><nav aria-label="Navigation"><button data-page="chat" aria-current="page">AI Chat</button><button data-page="groups">Groups</button><button data-page="materials">Study</button><button data-page="tutor">Tutor</button><button data-page="profile">Profile</button></nav></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StudyGPT</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+
+<header>
+  <h1>StudyGPT 🎓</h1>
+  <small>Your study partner · ગુજરાતી + English</small>
+</header>
+
+<div id="authScreen">
+
+  <section id="loginScreen">
+    <h2>Welcome to StudyGPT</h2>
+    <p>Login to your student account</p>
+
+    <form id="loginForm">
+      <label>Email Address</label>
+      <input id="loginEmail" type="email"
+        placeholder="Enter your email" required>
+
+      <label>Password</label>
+      <input id="loginPassword" type="password"
+        placeholder="Enter password" required>
+
+      <button type="submit">Login</button>
+    </form>
+
+    <button id="forgotPassword">
+      Forgot Password?
+    </button>
+
+    <p>Don't have an account?</p>
+    <button id="showRegister">Register Now</button>
+  </section>
+
+  <section id="registerScreen" hidden>
+    <h2>Create Student Account</h2>
+
+    <form id="registerForm">
+
+      <label>Full Name</label>
+      <input id="fullName" type="text"
+        placeholder="Full Name" required>
+
+      <label>Mobile Number</label>
+      <input id="mobile" type="tel"
+        pattern="[0-9]{10}" maxlength="10"
+        placeholder="Mobile Number" required>
+
+      <label>Email Address</label>
+      <input id="registerEmail" type="email"
+        placeholder="Email Address" required>
+
+      <label>Password</label>
+      <input id="registerPassword" type="password"
+        minlength="8" placeholder="Create Password"
+        required>
+
+      <label>Confirm Password</label>
+      <input id="confirmPassword" type="password"
+        minlength="8" placeholder="Confirm Password"
+        required>
+
+      <button type="submit">Create Account</button>
+    </form>
+
+    <button id="showLogin">Back to Login</button>
+  </section>
+
+  <section id="verifyScreen" hidden>
+    <h2>Verify your Email</h2>
+    <p>Please check your email inbox.</p>
+    <button id="resendVerification">
+      Resend Verification Email
+    </button>
+    <button id="checkVerification">
+      I have verified my email
+    </button>
+    <button id="verifyLogout">Logout</button>
+  </section>
+
+  <p id="authMessage" role="status"></p>
+
+</div>
+
+<div id="studentApp" hidden>
+
+<main>
+
+<section id="chat">
+  <h2>AI Assistant</h2>
+  <p class="notice">AI website integration pending</p>
+
+  <label for="lang">Language</label>
+  <select id="lang">
+    <option>English</option>
+    <option>ગુજરાતી</option>
+  </select>
+
+  <div id="messages" role="log"
+    aria-live="polite"></div>
+
+  <form id="ask">
+    <input id="question" required maxlength="1000"
+      placeholder="Ask a question"
+      aria-label="Question">
+    <button>Send</button>
+  </form>
+
+  <p id="quota"></p>
+</section>
+
+<section id="groups" hidden>
+  <h2>Study Groups</h2>
+  <p>Local demo group — messages are not shared with other users.</p>
+
+  <div id="groupMessages" role="log"></div>
+
+  <form id="groupForm">
+    <input id="groupText" required maxlength="1000"
+      placeholder="Write a message"
+      aria-label="Group message">
+    <button>Send</button>
+  </form>
+</section>
+
+<section id="materials" hidden>
+  <h2>Study Materials</h2>
+  <p>Subject notes and authorized exam papers will appear here after upload.</p>
+</section>
+
+<section id="tutor" hidden>
+  <h2>Tutor Dashboard</h2>
+  <p>Assignment review and AI integrity alerts are planned.</p>
+  <p>AI indicators are not proof of cheating.</p>
+  <p>Subscription: ₹199/month</p>
+  <p>7-day free trial</p>
+  <p>Tutors who add 100 students to their organization qualify for one free year.</p>
+</section>
+
+<section id="profile" hidden>
+  <h2>My Profile</h2>
+
+  <p id="studentName"></p>
+  <p id="studentEmail"></p>
+
+  <h2>Student Plans</h2>
+
+  <article>
+    <h3>Free</h3>
+    <p>10 answers/day.</p>
+    <p>Planned ads: one per answer.</p>
+  </article>
+
+  <article>
+    <h3>Pro · ₹399/year</h3>
+    <p>10 answers/day, no ads.</p>
+    <p>Unlimited study materials and authorized exam paper downloads.</p>
+  </article>
+
+  <p>Payments are not connected yet.</p>
+
+  <button id="logoutButton">Logout</button>
+</section>
+
+</main>
+
+<nav aria-label="Navigation">
+  <button data-page="chat" aria-current="page">AI Chat</button>
+  <button data-page="groups">Groups</button>
+  <button data-page="materials">Study</button>
+  <button data-page="tutor">Tutor</button>
+  <button data-page="profile">Profile</button>
+</nav>
+
+</div>
+
+</body>
+</html>
