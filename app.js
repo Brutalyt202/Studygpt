@@ -1,10 +1,17 @@
 
+
 import {
   getFirestore,
   doc,
   getDoc,
   setDoc,
-  serverTimestamp
+  serverTimestamp,
+  collection,
+  addDoc,
+  getDocs,
+  query,
+  orderBy,
+  limit
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 import { initializeApp } from
@@ -193,6 +200,7 @@ async function openDashboard(user) {
   $("groupMessages").replaceChildren();
 
  loadDailyUsage();
+  loadChatHistory();
 
   message("");
 }
@@ -314,6 +322,9 @@ $("ask").onsubmit = async e => {
     }
 
     addChatMessage("StudyGPT", data.answer);
+    await saveChatHistory(
+  user, question, data.answer, language
+);
 
    updateDailyLimit(data.remaining);
 
@@ -552,4 +563,67 @@ function updateDailyLimit(remaining) {
     remaining === 0
       ? "Daily limit reached. Try tomorrow."
       : "Ask a question";
+}
+
+async function saveChatHistory(
+  user, question, answer, language
+) {
+  if (!user || !user.emailVerified) return;
+
+  try {
+    await addDoc(
+      collection(db, "students", user.uid, "chats"),
+      {
+        question,
+        answer,
+        language,
+        createdAt: serverTimestamp()
+      }
+    );
+  } catch (error) {
+    console.error("Chat save failed:", error);
+    alert("Answer received, but chat could not be saved.");
+  }
+}
+
+async function loadChatHistory() {
+  const user = auth.currentUser;
+
+  if (!user || !user.emailVerified) return;
+
+  try {
+    const chatRef = collection(
+      db, "students", user.uid, "chats"
+    );
+
+    const chatQuery = query(
+      chatRef,
+      orderBy("createdAt", "desc"),
+      limit(50)
+    );
+
+    const snapshot = await getDocs(chatQuery);
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    const history = snapshot.docs.reverse();
+
+    const oldMessages = Array.from(
+      $("messages").children
+    );
+
+    $("messages").replaceChildren();
+
+    history.forEach(item => {
+      const data = item.data();
+
+      addChatMessage("You", data.question);
+      addChatMessage("StudyGPT", data.answer);
+    });
+
+    $("messages").append(...oldMessages);
+
+  } catch (error) {
+    console.error("Chat history error:", error);
+  }
 }
