@@ -469,37 +469,6 @@ bubble.append(title, content);
   return bubble;
 }
 
-  const bubble = document.createElement("div");
-
-  bubble.style.padding = "12px";
-  bubble.style.margin = "10px 0";
-  bubble.style.borderRadius = "12px";
-
-  bubble.style.background =
-    sender === "You" ? "#dcf8c6" : "#f1f5f9";
-
-  bubble.style.color = "#111827";
-  bubble.style.whiteSpace = "pre-wrap";
-  bubble.style.overflowWrap = "anywhere";
-
-  const title = document.createElement("strong");
-  title.textContent = sender;
-
-  const content = document.createElement("div");
-  content.textContent = text;
-
-  bubble.append(title, content);
-
-  $("messages").appendChild(bubble);
-
-  bubble.scrollIntoView({
-    behavior: "smooth",
-    block: "end"
-  });
-
-  return bubble;
-}
-
 async function loadDailyUsage() {
   const user = auth.currentUser;
 
