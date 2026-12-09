@@ -315,7 +315,7 @@ $("ask").onsubmit = async e => {
 
     addChatMessage("StudyGPT", data.answer);
 
-    Content =
+    $("quota").textContent =
       "Remaining answers: " + data.remaining + "/10";
 
   } catch (error) {
@@ -330,9 +330,6 @@ $("ask").onsubmit = async e => {
   }
 };
 
-  e.preventDefault();
-  alert("Secure AI integration is coming next.");
-};
 
 // Study Groups
 
