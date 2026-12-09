@@ -364,3 +364,75 @@ async function saveStudentProfile(user) {
     createdAt: serverTimestamp()
   });
 }
+
+function addChatMessage(sender, text) {
+  const bubble = document.createElement("div");
+
+  bubble.style.padding = "12px";
+  bubble.style.margin = "10px 0";
+  bubble.style.borderRadius = "12px";
+
+  bubble.style.background =
+    sender === "You" ? "#dcf8c6" : "#f1f5f9";
+
+  bubble.style.color = "#111827";
+  bubble.style.whiteSpace = "pre-wrap";
+  bubble.style.overflowWrap = "anywhere";
+
+  const title = document.createElement("strong");
+  title.textContent = sender;
+
+  const content = document.createElement("div");
+  content.textContent = text;
+
+  bubble.append(title, content);
+
+  $("messages").appendChild(bubble);
+
+  bubble.scrollIntoView({
+    behavior: "smooth",
+    block: "end"
+  });
+
+  return bubble;
+}
+
+async function loadDailyUsage() {
+  const user = auth.currentUser;
+
+  if (!user || !user.emailVerified) return;
+
+  try {
+    const token = await user.getIdToken();
+
+    const response = await fetch(
+      API_URL + "/usage",
+      {
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Unable to load usage"
+      );
+    }
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    $("quota").textContent =
+      "Remaining answers: " + data.remaining + "/10";
+
+  } catch (error) {
+    console.error("Daily usage error:", error);
+
+    if (auth.currentUser?.uid === user.uid) {
+      $("quota").textContent =
+        "Unable to load daily limit";
+    }
+  }
+}
