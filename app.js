@@ -315,8 +315,7 @@ $("ask").onsubmit = async e => {
 
     addChatMessage("StudyGPT", data.answer);
 
-    $("quota").textContent =
-      "Remaining answers: " + data.remaining + "/10";
+   updateDailyLimit(data.remaining);
 
   } catch (error) {
     loading.remove();
@@ -325,9 +324,11 @@ $("ask").onsubmit = async e => {
       addChatMessage("StudyGPT", error.message);
     }
 
-  } finally {
-    if (button) button.disabled = false;
+ } finally {
+  if (button) {
+    button.disabled = $("question").disabled;
   }
+}
 };
 
 
@@ -409,7 +410,25 @@ function addChatMessage(sender, text) {
     }
   });
 
-  bubble.append(title, content);
+  
+if (text === "Thinking...") {
+  content.replaceChildren();
+
+  const dots = document.createElement("div");
+  dots.className = "typing-dots";
+  dots.setAttribute("aria-label", "AI is thinking");
+
+  for (let i = 0; i < 3; i++) {
+    dots.appendChild(
+      document.createElement("span")
+    );
+  }
+
+  content.appendChild(dots);
+}
+
+bubble.append(title, content);
+
 
   if (!isUser && text !== "Thinking...") {
     const copy = document.createElement("button");
@@ -508,8 +527,7 @@ async function loadDailyUsage() {
 
     if (auth.currentUser?.uid !== user.uid) return;
 
-    $("quota").textContent =
-      "Remaining answers: " + data.remaining + "/10";
+    updateDailyLimit(data.remaining);
 
   } catch (error) {
     console.error("Daily usage error:", error);
@@ -519,4 +537,50 @@ async function loadDailyUsage() {
         "Unable to load daily limit";
     }
   }
+}
+
+function updateDailyLimit(remaining) {
+  remaining = Math.max(
+    0, Math.min(10, Number(remaining))
+  );
+
+  const quota = $("quota");
+
+  quota.textContent =
+    "Remaining answers: " + remaining + "/10";
+
+  let track = $("usageTrack");
+
+  if (!track) {
+    track = document.createElement("div");
+    track.id = "usageTrack";
+    track.className = "usage-track";
+
+    const fill = document.createElement("div");
+    fill.id = "usageFill";
+    fill.className = "usage-fill";
+
+    track.appendChild(fill);
+    quota.after(track);
+  }
+
+  const fill = $("usageFill");
+
+  fill.style.width = (remaining * 10) + "%";
+
+  fill.style.background =
+    remaining <= 2 ? "#dc2626" : "#128c7e";
+
+  const button = $("ask").querySelector("button");
+
+  if (button) {
+    button.disabled = remaining === 0;
+  }
+
+  $("question").disabled = remaining === 0;
+
+  $("question").placeholder =
+    remaining === 0
+      ? "Daily limit reached. Try tomorrow."
+      : "Ask a question";
 }
