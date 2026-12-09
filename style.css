@@ -122,3 +122,68 @@
     padding: 22px;
   }
 }
+
+/* StudyGPT AI Typing Animation */
+
+.typing-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+}
+
+.typing-dots span {
+  width: 8px;
+  height: 8px;
+  background: #128c7e;
+  border-radius: 50%;
+  animation: typingBounce 1.2s infinite;
+}
+
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typingBounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+/* Daily Answer Progress Bar */
+
+.usage-track {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 8px 0 14px;
+}
+
+.usage-fill {
+  height: 100%;
+  background: #128c7e;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+#ask button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dots span {
+    animation: none;
+  }
+}
