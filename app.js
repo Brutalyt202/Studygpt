@@ -35,6 +35,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const API_URL =
+  "https://studygpt-api.underdogesports2022.workers.dev";
 const $ = id => document.getElementById(id);
 
 function message(text) {
@@ -190,8 +192,7 @@ async function openDashboard(user) {
   $("messages").replaceChildren();
   $("groupMessages").replaceChildren();
 
-  $("quota").textContent =
-    "Daily answer limit integration pending";
+ loadDailyUsage();
 
   message("");
 }
@@ -249,7 +250,86 @@ document.querySelectorAll("nav button")
 
 // AI Chat
 
-$("ask").onsubmit = e => {
+
+$("ask").onsubmit = async e => {
+  e.preventDefault();
+
+  const user = auth.currentUser;
+  const question = $("question").value.trim();
+
+  if (!user || !user.emailVerified) {
+    alert("Please login with a verified email.");
+    return;
+  }
+
+  if (!question) return;
+
+  const language =
+    ["Gujarati", "ગુજરાતી", "gu"].includes($("lang").value)
+      ? "Gujarati"
+      : "English";
+
+  const button = e.currentTarget.querySelector(
+    'button[type="submit"]'
+  ) || e.currentTarget.querySelector("button");
+
+  if (button) button.disabled = true;
+
+  addChatMessage("You", question);
+  $("question").value = "";
+
+  const loading = addChatMessage(
+    "StudyGPT", "Thinking..."
+  );
+
+  try {
+    const token = await user.getIdToken();
+
+    const response = await fetch(
+      API_URL + "/ask",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          question,
+          language
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (auth.currentUser?.uid !== user.uid) {
+      loading.remove();
+      return;
+    }
+
+    loading.remove();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed");
+    }
+
+    addChatMessage("StudyGPT", data.answer);
+
+    Content =
+      "Remaining answers: " + data.remaining + "/10";
+
+  } catch (error) {
+    loading.remove();
+
+    if (auth.currentUser?.uid === user.uid) {
+      addChatMessage("StudyGPT", error.message);
+    }
+
+  } finally {
+    if (button) button.disabled = false;
+  }
+};
+
   e.preventDefault();
   alert("Secure AI integration is coming next.");
 };
