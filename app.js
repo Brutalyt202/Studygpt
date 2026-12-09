@@ -365,7 +365,91 @@ async function saveStudentProfile(user) {
   });
 }
 
+
 function addChatMessage(sender, text) {
+  const bubble = document.createElement("div");
+  const isUser = sender === "You";
+
+  bubble.style.padding = "14px";
+  bubble.style.margin = "12px 0";
+  bubble.style.borderRadius = "16px";
+  bubble.style.background =
+    isUser ? "#dcf8c6" : "#f1f5f9";
+
+  bubble.style.color = "#111827";
+  bubble.style.overflowWrap = "anywhere";
+  bubble.style.maxWidth = "92%";
+
+  if (isUser) {
+    bubble.style.marginLeft = "auto";
+    bubble.style.width = "fit-content";
+  }
+
+  const title = document.createElement("strong");
+  title.textContent = sender;
+  title.style.color = "#087f70";
+
+  const content = document.createElement("div");
+  content.style.lineHeight = "1.7";
+  content.style.marginTop = "8px";
+  content.style.whiteSpace = "pre-wrap";
+
+  const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+
+  parts.forEach(part => {
+    if (!isUser && part.startsWith("**")
+        && part.endsWith("**")) {
+      const bold = document.createElement("strong");
+      bold.textContent = part.slice(2, -2);
+      content.appendChild(bold);
+    } else {
+      content.appendChild(
+        document.createTextNode(part)
+      );
+    }
+  });
+
+  bubble.append(title, content);
+
+  if (!isUser && text !== "Thinking...") {
+    const copy = document.createElement("button");
+
+    copy.type = "button";
+    copy.textContent = "📋 Copy Answer";
+    copy.style.marginTop = "12px";
+    copy.style.padding = "6px 12px";
+    copy.style.border = "1px solid #cbd5e1";
+    copy.style.borderRadius = "8px";
+    copy.style.background = "#ffffff";
+    copy.style.color = "#087f70";
+    copy.style.cursor = "pointer";
+
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = "✓ Copied";
+
+        setTimeout(() => {
+          copy.textContent = "📋 Copy Answer";
+        }, 2000);
+      } catch {
+        copy.textContent = "Copy failed";
+      }
+    };
+
+    bubble.appendChild(copy);
+  }
+
+  $("messages").appendChild(bubble);
+
+  bubble.scrollIntoView({
+    behavior: "smooth",
+    block: "end"
+  });
+
+  return bubble;
+}
+
   const bubble = document.createElement("div");
 
   bubble.style.padding = "12px";
