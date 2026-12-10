@@ -627,3 +627,8 @@ async function loadChatHistory() {
     console.error("Chat history error:", error);
   }
 }
+
+$("toggleHistory").onclick = () => {
+  const panel = $("chatHistoryPanel");
+  panel.hidden = !panel.hidden;
+};
