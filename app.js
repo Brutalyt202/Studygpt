@@ -183,6 +183,7 @@ $("checkVerification").onclick = async () => {
 // Student Dashboard
 
 async function openDashboard(user) {
+  activeSessionId = null;
   try {
     await saveStudentProfile(user);
   } catch (error) {
@@ -225,6 +226,7 @@ onAuthStateChanged(auth, user => {
 // Logout
 
 async function logout() {
+  activeSessionId = null;
   try {
     await signOut(auth);
     $("loginPassword").value = "";
@@ -566,7 +568,45 @@ function updateDailyLimit(remaining) {
       : "Ask a question";
 }
 
+
 async function saveChatHistory(
+  user, question, answer, language
+) {
+  if (!user || !user.emailVerified) return;
+
+  if (auth.currentUser?.uid !== user.uid) return;
+
+  try {
+
+    if (!activeSessionId) {
+      const sessionId = await createChatSession(
+        user, question
+      );
+
+      if (auth.currentUser?.uid !== user.uid) return;
+
+      activeSessionId = sessionId;
+    }
+
+    await addDoc(
+      collection(
+        db, "students", user.uid, "chats"
+      ),
+      {
+        question,
+        answer,
+        language,
+        sessionId: activeSessionId,
+        createdAt: serverTimestamp()
+      }
+    );
+
+  } catch (error) {
+    console.error("Chat save failed:", error);
+    alert("Answer received, but chat could not be saved.");
+  }
+}
+
   user, question, answer, language
 ) {
   if (!user || !user.emailVerified) return;
