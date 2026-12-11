@@ -607,26 +607,6 @@ async function saveChatHistory(
   }
 }
 
-  user, question, answer, language
-) {
-  if (!user || !user.emailVerified) return;
-
-  try {
-    await addDoc(
-      collection(db, "students", user.uid, "chats"),
-      {
-        question,
-        answer,
-        language,
-        createdAt: serverTimestamp()
-      }
-    );
-  } catch (error) {
-    console.error("Chat save failed:", error);
-    alert("Answer received, but chat could not be saved.");
-  }
-}
-
 async function loadChatHistory() {
   const user = auth.currentUser;
 
