@@ -669,9 +669,14 @@ async function loadChatHistory() {
   }
 }
 
+
 $("toggleHistory").onclick = () => {
   const panel = $("chatHistoryPanel");
   panel.hidden = !panel.hidden;
+
+  if (!panel.hidden) {
+    loadChatSessions();
+  }
 };
 
 $("newChatButton").onclick = () => {
@@ -719,4 +724,55 @@ async function createChatSession(user, question) {
   );
 
   return sessionRef.id;
+}
+
+async function loadChatSessions() {
+  const user = auth.currentUser;
+  const list = $("chatSessionList");
+
+  if (!user || !user.emailVerified) return;
+
+  list.textContent = "Loading chats...";
+
+  try {
+    const snapshot = await getDocs(
+      query(
+        collection(
+          db, "students", user.uid, "sessions"
+        ),
+        orderBy("createdAt", "desc"),
+        limit(50)
+      )
+    );
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    list.replaceChildren();
+
+    if (snapshot.empty) {
+      list.textContent = "No chats yet";
+      return;
+    }
+
+    snapshot.forEach(item => {
+      const data = item.data();
+
+      const row = document.createElement("div");
+      row.className = "chat-session";
+
+      const title = document.createElement("span");
+      title.className = "chat-session-title";
+      title.textContent = data.title;
+
+      row.appendChild(title);
+      list.appendChild(row);
+    });
+
+  } catch (error) {
+    console.error("Session loading error:", error);
+
+    if (auth.currentUser?.uid === user.uid) {
+      list.textContent = "Unable to load chats";
+    }
+  }
 }
