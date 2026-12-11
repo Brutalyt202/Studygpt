@@ -42,6 +42,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+let activeSessionId = null;
 const API_URL =
   "https://studygpt-api.underdogesports2022.workers.dev";
 const $ = id => document.getElementById(id);
@@ -631,4 +632,30 @@ async function loadChatHistory() {
 $("toggleHistory").onclick = () => {
   const panel = $("chatHistoryPanel");
   panel.hidden = !panel.hidden;
+};
+
+$("newChatButton").onclick = () => {
+
+  if (!auth.currentUser?.emailVerified) return;
+
+  if ($("ask").querySelector("button")?.disabled
+      && !$("question").disabled) {
+    alert("Please wait for the AI response.");
+    return;
+  }
+
+  activeSessionId = null;
+
+  $("messages").replaceChildren();
+
+  $("question").value = "";
+
+  $("chatHistoryPanel").hidden = true;
+
+  addChatMessage(
+    "StudyGPT",
+    "Welcome! How can I help you today?"
+  );
+
+  $("question").focus();
 };
