@@ -659,3 +659,24 @@ $("newChatButton").onclick = () => {
 
   $("question").focus();
 };
+
+async function createChatSession(user, question) {
+
+  if (!user || !user.emailVerified) {
+    throw new Error("Login required");
+  }
+
+  const title = question.trim().slice(0, 100);
+
+  const sessionRef = await addDoc(
+    collection(
+      db, "students", user.uid, "sessions"
+    ),
+    {
+      title: title || "New Chat",
+      createdAt: serverTimestamp()
+    }
+  );
+
+  return sessionRef.id;
+}
